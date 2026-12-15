@@ -111,6 +111,8 @@ export function buildFlower(entries, { seed = 11, density = 1 } = {}) {
     const hinge = S(0, 0, 1)
     const deco = (kind) => (w) => {
       const [u, v] = w.ab
+      // Follow the taper at both ends of the leaf, where the veins converge.
+      w.h *= clamp(shape(u) * 1.12, 0.35, 1)
       const tone = kind === 'rib' ? 0.98 : kind === 'edge' ? 0.76 : 0.35 + 0.32 * Math.abs(v)
       const c = lerpColor(PAL.leaf, tone + (rnd() - 0.5) * 0.1)
       if (kind === 'rib') c.multiplyScalar(1.1)

@@ -31,7 +31,7 @@ export default function App() {
   return (
     <Canvas
       role="img"
-      aria-label="A rose blooms from the words I love you Riya in 117 languages. After 30 seconds, drag to rotate and zoom to read the petals. Press R to replay."
+      aria-label="A rose blooms from the words I love you Riya in 117 languages. After 30 seconds, drag to rotate, scroll or pinch to zoom, and drag while zoomed to pan. Double-tap to zoom in or out. Press R to replay."
       dpr={[1, 2]}
       gl={{ antialias: false, powerPreference: 'high-performance' }}
       camera={{ fov: 38, near: 0.05, far: 250, position: [3, 2, 4] }}

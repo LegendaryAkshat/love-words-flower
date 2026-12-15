@@ -8,7 +8,7 @@ const vertex = /* glsl */ `
   attribute vec3 iPos0, iPos1, iTan0, iTan1, iNrm0, iNrm1, iHinge;
   attribute vec4 iUV, iShape, iFrom, iColor, iMeta;
 
-  uniform float uTime, uIntro, uGrow, uAssemble, uBudScale, uBloom, uLeaf, uLeafOpen, uSway;
+  uniform float uTime, uDetail, uIntro, uGrow, uAssemble, uBudScale, uBloom, uLeaf, uLeafOpen, uSway;
   uniform vec2 uAtlasSize;
   uniform vec3 uB0, uB1, uB2, uB3, uHeadBase;
 
@@ -85,6 +85,8 @@ const vertex = /* glsl */ `
     vec3 B = cross(N, T);
 
     len *= scale; h *= scale;
+    // Separate the rows of lettering along the veins during inspection.
+    if (comp == 1.0) h *= 1.0 - 0.32 * uDetail;
     float chord = mix(abs(iMeta.w) * scale, len, uo);
     vec3 surf = T * (p.x * chord) + B * (p.y * h)
               + (N * iShape.z + B * iShape.w) * (scale * uo * 4.0 * p.x * p.x);
@@ -115,6 +117,7 @@ const vertex = /* glsl */ `
     vec3 base = iColor.rgb;
     vColor = base * (0.28 + 0.8 * diff) * vec3(1.0, 0.95, 0.97)
            + vec3(1.0, 0.86, 0.62) * rim * 0.12 * (0.3 + dot(base, vec3(0.33)));
+    if (comp < 1.5) vColor += vec3(0.038, 0.21, 0.092) * uDetail;
     if (lead) {
       // Keep the first sentence in focus before it joins the bud.
       float land = smoothstep(0.48, 1.0, uIntro);

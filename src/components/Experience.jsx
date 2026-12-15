@@ -24,7 +24,7 @@ export default function Experience({ atlas, flower, playId }) {
   const [free, setFree] = useState(false)
   const uniforms = useMemo(
     () => ({
-      uTime: { value: 0 }, uIntro: { value: 0 }, uGrow: { value: 0 }, uAssemble: { value: 0 }, uBudScale: { value: 0.16 },
+      uTime: { value: 0 }, uDetail: { value: 0 }, uIntro: { value: 0 }, uGrow: { value: 0 }, uAssemble: { value: 0 }, uBudScale: { value: 0.16 },
       uBloom: { value: 0 }, uLeaf: { value: 0 }, uLeafOpen: { value: 0 }, uSway: { value: 0 }, uDust: { value: 0 },
       uB0: { value: STEM.P0 }, uB1: { value: STEM.P1 }, uB2: { value: STEM.P2 }, uB3: { value: STEM.P3 },
       uHeadBase: { value: flower.headBase },
@@ -46,8 +46,11 @@ export default function Experience({ atlas, flower, playId }) {
     return () => tl.kill()
   }, [uniforms, cam, playId])
 
-  useFrame((_, dt) => {
-    uniforms.uTime.value += Math.min(dt, 0.05)
+  useFrame(({ camera }, dt) => {
+    // Keep the lettering still while the viewer is reading a close-up.
+    const zoom = camera.view?.enabled ? camera.view.fullWidth / camera.view.width : 1
+    uniforms.uDetail.value = THREE.MathUtils.smoothstep(zoom, 1, 6)
+    if (zoom === 1) uniforms.uTime.value += Math.min(dt, 0.05)
   })
 
   return (

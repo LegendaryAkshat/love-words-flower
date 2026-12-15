@@ -6,7 +6,9 @@ A 3D rose made from “I love you Riya” in 117 languages. One sentence floats 
 
 ![Close-up of the flower in full bloom](src/bloom.jpg)
 
-After the bloom, **drag** to orbit and **scroll or pinch** to zoom into the words. Press **R** or refresh the page to replay. The animation needs WebGL 2. A still from the scene is available if the 3D renderer cannot start.
+Once the rose blooms, drag to rotate it. Point at any leaf or petal and scroll, or pinch on a touchscreen. **Drag while zoomed in** to move up, down or sideways. Right-drag with a mouse to rotate the rose even in close-up.
+
+Double-click or double-tap a word for a close-up. Repeat to return to the full view. Press **R** or refresh the page to replay. The animation needs WebGL 2. A still from the scene is available if the 3D renderer cannot start.
 
 ## Run locally
 
