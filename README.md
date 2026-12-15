@@ -1,5 +1,7 @@
 # Love Words Flower
 
+[Watch the flower bloom](https://legendaryakshat.github.io/love-words-flower/)
+
 A 3D peony-rose made from “I love you” in 117 languages. In 30 seconds, glowing words gather into a bud, climb a stem, and open into 72 pink petals above a black mirror.
 
 ![Close-up of the flower in full bloom](src/bloom.jpg)
@@ -16,6 +18,8 @@ npm run dev
 ```
 
 Run `npm run build` for the static site in `dist/` or `npm run build:single` for a standalone `dist-single/index.html`.
+
+GitHub Actions builds and publishes `dist/` to GitHub Pages on every push to `main`. The [deployment workflow](.github/workflows/pages.yml) can also run manually.
 
 Append `?seek=18&pause` to preview the bloom at 18 seconds. Add `&view=9.6,143,25,6` to choose a camera radius, azimuth, elevation and target height.
 
