@@ -1,8 +1,8 @@
-# Love Words Flower
+# I love you Riya
 
 [Watch the flower bloom](https://legendaryakshat.github.io/love-words-flower/)
 
-A 3D peony-rose made from “I love you” in 117 languages. In 30 seconds, glowing words gather into a bud, climb a stem, and open into 72 pink petals above a black mirror.
+A 3D rose made from “I love you Riya” in 117 languages. One sentence floats into a bud as thousands more form the stem and leaves. Seven rings of petals open around a spiral center above a black mirror. The animation takes 30 seconds.
 
 ![Close-up of the flower in full bloom](src/bloom.jpg)
 
@@ -21,7 +21,7 @@ Run `npm run build` for the static site in `dist/` or `npm run build:single` for
 
 GitHub Actions builds and publishes `dist/` to GitHub Pages on every push to `main`. The [deployment workflow](.github/workflows/pages.yml) can also run manually.
 
-Append `?seek=18&pause` to preview the bloom at 18 seconds. Add `&view=9.6,143,25,6` to choose a camera radius, azimuth, elevation and target height.
+Append `?seek=18&pause` to preview the bloom at 18 seconds. Add `&view=9.6,206,38,6.98` to choose a camera radius, azimuth, elevation and target height.
 
 ## Structure
 
@@ -38,7 +38,7 @@ src/
   shaders/wordShaders.js          flight, assembly, unfolding, bending, growth, sway, lighting
   utils/
     languageData.json             117 translations
-    petalCoordinates.js           invisible guides: stem, leaves, sepals, 72 phyllotaxis petals, spiral centre
+    petalCoordinates.js           guides for the stem, leaves, sepals, 42 rose petals and spiral center
     typographyPlacement.js        lays sentences end-to-end along guide lines, packs GPU attributes
     textAtlas.js / fonts.js       shaped multilingual glyph atlas from subsetted Noto fonts
 tools/build_fonts.py              re-subsets fonts after editing languageData.json
@@ -47,21 +47,21 @@ tools/build_fonts.py              re-subsets fonts after editing languageData.js
 ### Timeline
 | s | What happens |
 |---|---|
-| 0–5 | A tiny closed bud of sentences appears on a short stem |
+| 0–5 | “I love you Riya” moves toward the bud as the first words arrive |
 | 5–10 | The bud grows and rises, sepals and leaves form, the camera follows |
 | 10–16 | Outer petals unfold one at a time |
 | 16–23 | Inner petals assemble and bloom, and the spiral centre closes in |
-| 23–27 | Full bloom settles and starts a gentle sway |
-| 27–30 | The camera pulls back to reveal the flower and its reflection, then hands over to free orbit |
+| 23–27 | The camera pulls back to show the rose and its reflection |
+| 27–30 | The camera moves in for a closer view, then hands over to free orbit |
 
 ### How the words form a flower
-The browser lays out each phrase once in its own script and stores the result in a texture atlas. A shader wraps the phrases around invisible guides for the petals, leaves, stem and spiral centre. The glow fades as each phrase lands. Desktop views use about 22,000 phrases, with fewer on small screens.
+The app adds “Riya” to each translated phrase before the browser lays out the text, preserving the name in Latin letters for every script. Rows of complete phrases follow the curve of each petal. A shader folds the rows into a bud and opens them one ring at a time. The glow fades as each phrase lands.
 
 ## Tuning
-- Petal count, shape and opening: the `NP` loop in `petalCoordinates.js` (`phi` / `bend` are bud→bloom angles)
-- Density: `buildFlower(..., { density })` in `App.jsx` (phones use 0.6 automatically)
-- Timing and camera: `growthTimeline.js`
-- Mirror: `ReflectiveFloor.jsx` (`mixStrength`, `blur`, `mixBlur`)
+- Adjust petal count, radius, crown height and curl with `rings` in `petalCoordinates.js`.
+- Set the text density in `App.jsx`. Small screens use 0.6 automatically.
+- Edit timing and camera moves in `growthTimeline.js`.
+- Change the reflection strength and blur in `ReflectiveFloor.jsx`.
 
 ## Credits
 

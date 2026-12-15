@@ -16,7 +16,7 @@ class FlowerBoundary extends Component {
     if (!this.state.failed) return this.props.children
     return (
       <figure>
-        <img src={bloom} alt="A pink flower made of ‘I love you’ in 117 languages" />
+        <img src={bloom} alt="A pink rose made of ‘I love you Riya’ in 117 languages" />
         <figcaption>Open this page in a browser with WebGL 2 enabled to watch the flower bloom.</figcaption>
       </figure>
     )

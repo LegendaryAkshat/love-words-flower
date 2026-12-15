@@ -6,6 +6,8 @@ import { buildAtlas } from './utils/textAtlas'
 import { buildFlower } from './utils/petalCoordinates'
 import Experience from './components/Experience'
 
+const messages = languages.map(phrase => ({ ...phrase, text: `${phrase.text} Riya` }))
+
 // No titles, captions, counts or controls on screen: the sentences are the only text.
 // (Press R to replay the growth.)
 export default function App() {
@@ -14,7 +16,7 @@ export default function App() {
 
   useEffect(() => {
     loadFonts().then((stacks) => {
-      const atlas = buildAtlas(languages, stacks)
+      const atlas = buildAtlas(messages, stacks)
       const small = Math.min(window.innerWidth, window.innerHeight) < 700
       const t0 = performance.now()
       const flower = buildFlower(atlas.entries, { density: small ? 0.6 : 1 })
@@ -29,7 +31,7 @@ export default function App() {
   return (
     <Canvas
       role="img"
-      aria-label="A 3D flower blooms from the words I love you in 117 languages. After 30 seconds, drag to rotate and zoom to read the petals. Press R to replay."
+      aria-label="A rose blooms from the words I love you Riya in 117 languages. After 30 seconds, drag to rotate and zoom to read the petals. Press R to replay."
       dpr={[1, 2]}
       gl={{ antialias: false, powerPreference: 'high-performance' }}
       camera={{ fov: 38, near: 0.05, far: 250, position: [3, 2, 4] }}

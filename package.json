@@ -1,7 +1,7 @@
 {
   "name": "love-words-flower",
   "version": "1.0.0",
-  "description": "A 3D flower made of the words I love you in 117 languages.",
+  "description": "A 3D rose made of the words I love you Riya in 117 languages.",
   "scripts": {
     "start": "vite --open",
     "dev": "vite",

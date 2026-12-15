@@ -87,6 +87,52 @@ export function layLine(ctx, { S, line, next, t0, t1, fill = 1.3, minH = 0.012, 
   }
 }
 
+// Follow each curved rim by distance. Fit whole phrases between both edges,
+// sharing the last sliver of space across the row instead of leaving a hole.
+export function layRibbon(ctx, { S, line, height, decorate }) {
+  const segments = 24
+  const arc = [0]
+  let prev = S(...line(0), 1)
+  for (let i = 1; i <= segments; i++) {
+    const point = S(...line(i / segments), 1)
+    arc.push(arc[i - 1] + point.distanceTo(prev))
+    prev = point
+  }
+  const length = arc[segments]
+  if (length < 0.065) return
+  const words = []
+  const gap = 0.18
+  let width = 0
+  while (width * height < length) {
+    const phrase = ctx.picker.next((length / height - width) * 1.22)
+    if (!phrase) break
+    words.push(phrase)
+    width += phrase.aspect + gap
+  }
+  if (!words.length) {
+    const single = ctx.picker.next(length / 0.014)
+    if (!single) return
+    words.push(single)
+    width = single.aspect + gap
+  }
+  const unit = length / (width - gap)
+  let segment = 1
+  const tAt = distance => {
+    while (segment < segments && arc[segment] < distance) segment++
+    const progress = (distance - arc[segment - 1]) / (arc[segment] - arc[segment - 1])
+    return (segment - 1 + progress) / segments
+  }
+  let cursor = 0
+  for (const ph of words) {
+    const ta = tAt(cursor)
+    cursor += ph.aspect * unit
+    const tb = tAt(cursor)
+    const h = Math.min(unit, height * 1.2)
+    pushWord(ctx, { S, line, ta, tb, h, ph, decorate })
+    cursor += gap * unit
+  }
+}
+
 export function pushWord(ctx, { S, line, ta, tb, h, ph, decorate }) {
   const tc = (ta + tb) / 2
   const [ac, bc] = line(tc)
@@ -100,17 +146,10 @@ export function pushWord(ctx, { S, line, ta, tb, h, ph, decorate }) {
     const N = Su.clone().cross(Sv)
     if (N.lengthSq() < 1e-14) N.set(0, 0, 1)
     N.normalize().addScaledVector(T, -N.dot(T)).normalize()
-    // bend along the reading direction and across the glyph height so text hugs the surface
-    const cx = N.dot(Pa.clone().add(Pb).multiplyScalar(0.5).sub(P))
-    const qa = Sv.dot(T), qb = -Su.dot(T)
-    const Wq = Su.clone().multiplyScalar(qa).addScaledVector(Sv, qb)
-    let cy = 0
-    if (Wq.length() > 1e-9) {
-      const s = h / 2 / Wq.length()
-      const Pl = S(ac + qa * s, bc + qb * s, pose)
-      const Pr = S(ac - qa * s, bc - qb * s, pose)
-      cy = N.dot(Pl.add(Pr).multiplyScalar(0.5).sub(P))
-    }
+    // Fit the baseline through the midpoint and both ends, even on a rolled lip.
+    const bend = Pa.clone().add(Pb).multiplyScalar(0.5).sub(P)
+    const cx = N.dot(bend)
+    const cy = N.clone().cross(T).dot(bend)
     return { P, T, N, cx, cy, len: Pa.distanceTo(Pb) }
   })
   const w = { pose: poses, h, ph, tc, ab: [ac, bc] }
@@ -139,7 +178,8 @@ export function pack(words, rnd) {
     const a = rnd() * Math.PI * 2, el = (rnd() - 0.35) * 1.1, rad = 1.4 + rnd() * 2.8
     at.iFrom.set([Math.cos(a) * Math.cos(el) * rad, Math.sin(el) * rad, Math.sin(a) * Math.cos(el) * rad, w.delay], i * 4)
     at.iColor.set([w.color.r, w.color.g, w.color.b, rnd()], i * 4)
-    at.iMeta.set([w.comp, w.open ?? 0, w.sway ?? 0, w.aux ?? 0], i * 4)
+    // The sign tags the opening phrase without adding an instance attribute.
+    at.iMeta.set([w.comp, w.open ?? 0, w.sway ?? 0, w.lead ? -p0.len : p0.len], i * 4)
   })
   return at
 }

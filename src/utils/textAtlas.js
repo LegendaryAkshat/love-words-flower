@@ -14,6 +14,7 @@ const SIZE = { latin: 1.18, greek: 1.06, urdu: 0.78, jp: 0.95, kr: 0.95, sc: 0.9
 export function buildAtlas(phrases, stacks) {
   const canvas = document.createElement('canvas')
   const ctx = canvas.getContext('2d')
+  ctx.textAlign = 'left'
   const measured = phrases.map((p) => {
     let px = FONT_PX * (SIZE[p.font] || 1)
     let m
@@ -46,11 +47,11 @@ export function buildAtlas(phrases, stacks) {
     ctx.font = `600 ${e.px}px ${stacks[e.font] || 'serif'}`
     ctx.direction = e.rtl ? 'rtl' : 'ltr'
     ctx.textAlign = 'left'
-    const m = ctx.measureText(e.text)
+    const m = e.m
     // centre the ink box inside the cell
-    const left = e.x + PAD + (e.rtl ? m.actualBoundingBoxLeft : m.actualBoundingBoxLeft)
+    const left = e.x + PAD + m.actualBoundingBoxLeft
     const base = e.y + CELL / 2 + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2
-    ctx.fillText(e.text, e.rtl ? e.x + PAD + m.actualBoundingBoxLeft : left, base)
+    ctx.fillText(e.text, left, base)
     return {
       id: i,
       lang: e.lang,

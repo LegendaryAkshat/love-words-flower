@@ -8,7 +8,8 @@ const vertex = /* glsl */ `
   attribute vec3 iPos0, iPos1, iTan0, iTan1, iNrm0, iNrm1, iHinge;
   attribute vec4 iUV, iShape, iFrom, iColor, iMeta;
 
-  uniform float uTime, uGrow, uAssemble, uBudScale, uBloom, uLeaf, uLeafOpen, uSway;
+  uniform float uTime, uIntro, uGrow, uAssemble, uBudScale, uBloom, uLeaf, uLeafOpen, uSway;
+  uniform vec2 uAtlasSize;
   uniform vec3 uB0, uB1, uB2, uB3, uHeadBase;
 
   varying vec2 vUv;
@@ -46,8 +47,9 @@ const vertex = /* glsl */ `
       raw = (uAssemble - iFrom.w * 0.94) / 0.06; rate = 1.8;
       uo = comp < 2.5 ? 1.0 : smoothstep(0.0, 1.0, clamp((uBloom - iMeta.y) / 0.26, 0.0, 1.0));
     }
+    bool lead = iMeta.w < 0.0 && uIntro < 1.0 && cameraPosition.y > 0.0;
     // Skip the vertex work for words that are still invisible.
-    if (raw <= 0.02) {
+    if (!lead && (raw <= 0.02 || uIntro < 0.56)) {
       gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
       return;
     }
@@ -55,7 +57,7 @@ const vertex = /* glsl */ `
     // electric charge: full while a sentence flies in, then it cools down into the flower's colour
     vElec = raw < 1.0 ? 1.0 : exp(-(raw - 1.0) * rate);
     #ifdef GLOW_PASS
-      if (vElec < 0.02) {
+      if (!lead && vElec < 0.02) {
         gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
         return;
       }
@@ -83,8 +85,9 @@ const vertex = /* glsl */ `
     vec3 B = cross(N, T);
 
     len *= scale; h *= scale;
-    vec3 surf = T * (p.x * len) + B * (p.y * h)
-              + N * (iShape.z * scale * 4.0 * p.x * p.x + iShape.w * scale * 4.0 * p.y * p.y);
+    float chord = mix(abs(iMeta.w) * scale, len, uo);
+    vec3 surf = T * (p.x * chord) + B * (p.y * h)
+              + (N * iShape.z + B * iShape.w) * (scale * uo * 4.0 * p.x * p.x);
 
     // ---- the journey: a curved path from the surrounding dark into place
     float e = 1.0 - pow(1.0 - local, 3.0);
@@ -97,10 +100,11 @@ const vertex = /* glsl */ `
     vec3 camRight = vec3(viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0]);
     vec3 camUp    = vec3(viewMatrix[0][1], viewMatrix[1][1], viewMatrix[2][1]);
     float settle = smoothstep(0.55, 1.0, local);
+    if (settle > 0.5 && dot(B, camUp) < 0.0) vUv = 1.0 - vUv;
     vec3 bill = (camRight * p.x * len + camUp * p.y * h) * mix(0.35, 1.0, e);
     vec3 wp = pos + mix(bill, surf, settle);
 
-    vVis = smoothstep(0.02, 0.45, local);
+    vVis = smoothstep(0.02, 0.45, local) * smoothstep(0.56, 0.88, uIntro);
     vFly = 1.0 - settle;
 
     // ---- light: soft pink key, champagne rim, low ambient
@@ -111,6 +115,22 @@ const vertex = /* glsl */ `
     vec3 base = iColor.rgb;
     vColor = base * (0.28 + 0.8 * diff) * vec3(1.0, 0.95, 0.97)
            + vec3(1.0, 0.86, 0.62) * rim * 0.12 * (0.3 + dot(base, vec3(0.33)));
+    if (lead) {
+      // Keep the first sentence in focus before it joins the bud.
+      float land = smoothstep(0.48, 1.0, uIntro);
+      vec3 camBack = vec3(viewMatrix[0][2], viewMatrix[1][2], viewMatrix[2][2]);
+      vec2 ink = (iUV.zw - iUV.xy) * uAtlasSize;
+      float width = 3.6 * min(0.78 / projectionMatrix[0][0], 0.54 / projectionMatrix[1][1]);
+      width *= 0.91 + 0.09 * smoothstep(0.0, 0.6, uIntro);
+      vec3 nearText = cameraPosition - 1.8 * camBack
+                    + width * (camRight * p.x + camUp * p.y * ink.y / ink.x);
+      wp = mix(nearText, wp, land) + camUp * (0.26 * sin(land * 3.14159));
+      if (land < 0.94) vUv = uv;
+      vColor = mix(vec3(1.2, 0.61, 0.76), vColor, land);
+      vElec = mix(0.14, vElec, land);
+      vVis = 1.0;
+      vFly = 0.0;
+    }
     if (wp.y < 0.0) vVis = 0.0;
 
     gl_Position = projectionMatrix * viewMatrix * vec4(wp, 1.0);
@@ -142,7 +162,7 @@ export const solidFragment = fragHead + /* glsl */ `
     float lod = max(0.0, 0.5 * log2(max(dot(dx, dx), dot(dy, dy))));
     a *= 1.0 + lod * 0.28;
     float th = mix(1.0, 0.42, vVis);
-    float cov = smoothstep(th - 0.14, th + 0.14, a);
+    float cov = smoothstep(th - 0.14, th + 0.14, a) * vVis;
     if (cov < 0.01) discard;
     vec3 col = vColor * (1.0 + 0.45 * vFly) + vec3(1.0, 0.9, 0.75) * 0.1 * vFly;
     col = mix(col, vNeon * 1.45, vElec * 0.92);
@@ -155,7 +175,9 @@ export const glowFragment = fragHead + /* glsl */ `
   void main() {
     float g = max(vFly * 0.35, vElec * 0.5);
     if (g < 0.01 || vVis < 0.01) discard;
-    float halo = texture2D(uMap, atlasUv(), 2.5).a;
+    float halo = texture2D(uMap, atlasUv(), 1.4).a;
+    vec2 edge = smoothstep(vec2(0.0), vec2(0.08, 0.28), min(vUv, 1.0 - vUv));
+    halo *= edge.x * edge.y;
     gl_FragColor = vec4(mix(vColor, vNeon, vElec) * halo * g * vVis, 1.0);
   }
 `

@@ -21,8 +21,11 @@ export async function loadFonts() {
       }
     })
   )
-  for (const k in stacks) {
-    stacks[k] = stacks[k].sort().map((f) => `"${f}"`).join(',') + ',' + FALLBACK
+  // The name uses the bundled Latin face even alongside non-Latin scripts.
+  const latin = stacks.latin || []
+  for (const [key, faces] of Object.entries(stacks)) {
+    const families = key === 'latin' ? faces : [...faces, ...latin]
+    stacks[key] = families.map(f => `"${f}"`).join(',') + ',' + FALLBACK
   }
   return stacks
 }
